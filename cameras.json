@@ -1,0 +1,22 @@
+{
+  "cameras": [
+    {
+      "id": "driver-cabin-1",
+      "name": "Cabin Camera",
+      "location": "Driver Cabin",
+      "source": 0,
+      "width": 1280,
+      "height": 720,
+      "purpose": "Driver drowsiness and inattentiveness monitoring"
+    },
+    {
+      "id": "remote-demo",
+      "name": "Remote Fleet Camera",
+      "location": "Vehicle RTSP Stream",
+      "source": "rtsp://user:password@camera-host:554/stream",
+      "width": 1280,
+      "height": 720,
+      "purpose": "Template for WiFi or IP camera integration"
+    }
+  ]
+}

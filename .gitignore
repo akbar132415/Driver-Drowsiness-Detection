@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime outputs
+logs/*.csv
+logs/*.jsonl
+logs/*.legacy*.csv
+snapshots/*.jpg
+snapshots/*.jpeg
+snapshots/*.png
+screenshots/*.jpg
+screenshots/*.jpeg
+screenshots/*.png
+
+# Local secrets/config
+.env
+.streamlit/secrets.toml
+
