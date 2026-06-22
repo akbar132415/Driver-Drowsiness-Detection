@@ -164,21 +164,57 @@ st.markdown(
         font-size: 1.05rem;
         margin-bottom: 10px;
     }
-    [data-testid="metric-container"] {
-        background: var(--panel);
-        border: 1px solid var(--line);
+    [data-testid="metric-container"],
+    [data-testid="stMetric"] {
+        background: #ffffff;
+        border: 2px solid #b8c4d3;
+        border-left: 5px solid var(--cyan);
         border-radius: 8px;
-        padding: 14px 16px;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        padding: 13px 15px;
+        box-shadow: 0 2px 5px rgba(7, 27, 58, 0.10);
     }
     [data-testid="metric-container"] [data-testid="stMetricLabel"],
     [data-testid="metric-container"] [data-testid="stMetricValue"],
     [data-testid="metric-container"] [data-testid="stMetricDelta"],
-    [data-testid="metric-container"] [data-testid="stMetricValue"] * {
+    [data-testid="metric-container"] [data-testid="stMetricValue"] *,
+    [data-testid="stMetric"] [data-testid="stMetricLabel"],
+    [data-testid="stMetric"] [data-testid="stMetricValue"],
+    [data-testid="stMetric"] [data-testid="stMetricDelta"],
+    [data-testid="stMetric"] [data-testid="stMetricValue"] * {
         color: var(--ink) !important;
     }
-    [data-testid="metric-container"] [data-testid="stMetricValue"] {
+    [data-testid="metric-container"] [data-testid="stMetricValue"],
+    [data-testid="stMetric"] [data-testid="stMetricValue"] {
+        color: var(--navy) !important;
+        font-size: 1.85rem !important;
+        font-weight: 850 !important;
+        line-height: 1.1 !important;
+    }
+    [data-testid="metric-container"] [data-testid="stMetricLabel"],
+    [data-testid="metric-container"] [data-testid="stMetricLabel"] *,
+    [data-testid="stMetric"] [data-testid="stMetricLabel"],
+    [data-testid="stMetric"] [data-testid="stMetricLabel"] * {
+        color: #334155 !important;
+        font-size: 0.9rem !important;
         font-weight: 800 !important;
+    }
+    div[data-testid="stCheckbox"] label:has(input[aria-label="Camera"]) > div:first-child {
+        background: #475569 !important;
+        border: 2px solid #1e293b !important;
+        box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #94a3b8 !important;
+    }
+    div[data-testid="stCheckbox"] label:has(input[aria-label="Camera"]:checked) > div:first-child {
+        background: var(--green) !important;
+        border-color: #0b513d !important;
+        box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #6ee7b7 !important;
+    }
+    div[data-testid="stCheckbox"] label:has(input[aria-label="Camera"]) > div:first-child > div {
+        background: #ffffff !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+    }
+    div[data-testid="stCheckbox"] label:has(input[aria-label="Camera"]) p {
+        color: var(--navy) !important;
+        font-size: 1.05rem !important;
     }
     .status-strip {
         border: 1px solid var(--line);
@@ -233,8 +269,14 @@ st.markdown(
     .camera-meta {
         color: var(--muted);
         font-size: 0.92rem;
-        margin-top: -4px;
-        margin-bottom: 12px;
+        margin: 2px 0 10px;
+    }
+    .camera-heading {
+        color: var(--navy);
+        font-size: 1.15rem;
+        font-weight: 800;
+        line-height: 1.25;
+        margin: 2px 0 0;
     }
     .snapshot-thumb {
         border: 1px solid var(--line);
@@ -245,8 +287,9 @@ st.markdown(
         font-size: 1.02rem;
         font-weight: 800;
         color: var(--navy);
+        white-space: nowrap;
     }
-    .block-container .stButton > button {
+    .block-container [data-testid="stButton"] button {
         background: #ffffff !important;
         color: var(--navy) !important;
         border: 1px solid #aebacc !important;
@@ -256,18 +299,18 @@ st.markdown(
         white-space: normal !important;
         line-height: 1.15 !important;
     }
-    .block-container .stButton > button:hover {
+    .block-container [data-testid="stButton"] button:hover {
         background: #eef5ff !important;
         color: var(--navy) !important;
         border-color: var(--navy2) !important;
     }
-    .block-container .stButton > button[kind="primary"],
-    .block-container .stButton > button[data-testid="baseButton-primary"] {
+    .block-container [data-testid="stButton"] button[kind="primary"],
+    .block-container [data-testid="stButton"] button[data-testid="baseButton-primary"] {
         background: var(--navy2) !important;
         color: #ffffff !important;
         border-color: var(--navy2) !important;
     }
-    .block-container .stButton > button * { color: inherit !important; }
+    .block-container [data-testid="stButton"] button * { color: inherit !important; }
     @media (max-width: 900px) {
         .cscs-topbar { align-items: flex-start; flex-direction: column; }
         .workspace-grid { grid-template-columns: 1fr; }
@@ -307,7 +350,14 @@ def build_config() -> tuple[MonitorConfig, str, bool]:
         camera_source: int | str | None = None
         loop_video = False
         if source_mode == "Local webcam":
-            camera_index = st.number_input("Camera Index", min_value=0, max_value=8, value=0, step=1)
+            camera_index = st.number_input(
+                "Camera Index",
+                min_value=0,
+                max_value=8,
+                value=0,
+                step=1,
+                help="Usually 0 is the built-in webcam; 1 is the next connected camera.",
+            )
         else:
             if source_mode == "Remote/IP camera":
                 camera_source = st.text_input("RTSP/HTTP camera URL", placeholder="rtsp://user:pass@host:554/stream")
@@ -622,35 +672,32 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-control_left, control_right = st.columns([2, 1])
-with control_left:
-    st.markdown('<div class="control-panel">', unsafe_allow_html=True)
-    st.subheader("Camera Control")
+camera_title, camera_controls = st.columns([4, 2.2])
+with camera_title:
+    st.markdown('<div class="camera-heading">Live Driver Camera</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="control-copy">Start a webcam, remote stream, uploaded clip, or saved demo video.</div>',
+        f'<div class="camera-meta">{config.driver_id} &nbsp;·&nbsp; {config.vehicle_id} &nbsp;·&nbsp; '
+        f'{source_mode} &nbsp;·&nbsp; Source {config.resolved_camera_source}</div>',
         unsafe_allow_html=True,
     )
-    start_monitoring = st.checkbox(
-        "START CAMERA / LIVE DETECTION",
+with camera_controls:
+    camera_toggle_col, reset_col = st.columns([1, 1])
+    start_monitoring = camera_toggle_col.toggle(
+        "Camera",
         value=False,
-        help="Uses OpenCV on this computer to read the camera selected in the sidebar.",
+        key="camera_enabled",
+        help="Turn live camera monitoring on or off.",
     )
-    if st.button("Reset Session Metrics", width="stretch"):
+    if reset_col.button("Reset", width="stretch", help="Reset session metrics"):
         reset_session_state()
         st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
-with control_right:
-    st.markdown('<div class="control-panel">', unsafe_allow_html=True)
-    st.subheader("Source")
-    st.markdown(
-        f'<div class="camera-meta">Driver: <b>{config.driver_id}</b><br>'
-        f'Vehicle: <b>{config.vehicle_id}</b><br>'
-        f'Source mode: <b>{source_mode}</b><br>'
-        f'Camera source: <b>{config.resolved_camera_source}</b><br>'
-        f'Camera index means which webcam OpenCV should use. Usually 0 is the built-in camera, 1 is the next connected camera.</div>',
-        unsafe_allow_html=True,
-    )
-    st.markdown("</div>", unsafe_allow_html=True)
+
+status_placeholder = st.empty()
+metric_placeholders = []
+if start_monitoring:
+    metric_cols = st.columns(5)
+    metric_placeholders = [column.empty() for column in metric_cols]
+feed_container = st.empty()
 
 events = read_events(Path(config.event_log_path))
 dispatch_alerts = read_dispatch_alerts(Path(config.alert_log_path))
@@ -721,10 +768,6 @@ with dispatch_right:
     )
     st.markdown("</div>", unsafe_allow_html=True)
 
-status_placeholder = st.empty()
-metric_cols = st.columns(5)
-metric_placeholders = [column.empty() for column in metric_cols]
-feed_container = st.empty()
 insight_left, insight_right = st.columns([1.25, 1])
 signals_placeholder = insight_left.empty()
 chart_placeholder = insight_left.empty()
