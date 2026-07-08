@@ -26,8 +26,8 @@ snapshots/*.png
 screenshots/*.jpg
 screenshots/*.jpeg
 screenshots/*.png
+easyocr_models/
 
 # Local secrets/config
 .env
 .streamlit/secrets.toml
-

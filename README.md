@@ -1,6 +1,6 @@
 # Real-Time Driver Drowsiness Detection and Alerting
 
-Computer vision system for monitoring fatigue risk from a live driver camera. The dashboard analyzes eye closure, yawning, head position, and inattentiveness, then logs dispatcher-ready alerts in real time.
+Computer vision operations system with separate top navigation for driver fatigue monitoring and USDOT-style license-plate scanning. The monitoring workspace analyzes eye closure, yawning, head position, and inattentiveness, while the USDOT workspace recognizes and audits confirmed plate scans.
 
 ## Features
 
@@ -14,6 +14,8 @@ Computer vision system for monitoring fatigue risk from a live driver camera. Th
 - Local CSV audit log plus JSONL dispatcher alert log.
 - Automatic alert snapshots saved for review.
 - Optional webhook forwarding with `DISPATCH_WEBHOOK_URL`.
+- Separate USDOT plate-recognition workspace using OpenCV and EasyOCR.
+- Plate confidence scoring, duplicate suppression, snapshots, and CSV scan history.
 
 ## Run
 
@@ -26,14 +28,14 @@ The app expects the MediaPipe model at `models/face_landmarker.task`, which is a
 
 ## Using The Dashboard
 
-Choose a source in the sidebar:
+Choose either `Monitoring` or `USDOT` from the top navigation, then configure that workspace's source in the sidebar:
 
 - `Local webcam`: use camera index `0` for the built-in camera, or `1` for the next connected camera.
 - `Remote/IP camera`: paste an RTSP or HTTP camera stream URL.
 - `Upload demo video`: upload a `.mp4`, `.mov`, `.avi`, or `.mkv` clip for reliable demos.
 - `Video file path`: paste a local path to a saved video.
 
-Then check `START CAMERA / LIVE DETECTION`.
+Then turn on the camera toggle for the selected workspace.
 
 The dashboard shows:
 
@@ -49,6 +51,8 @@ The dashboard shows:
 - `logs/events.csv`: structured event history for the dashboard and audit trail.
 - `logs/dispatcher_alerts.jsonl`: one JSON object per dispatcher alert.
 - `snapshots/`: saved alert frames.
+- `logs/usdot_plate_scans.csv`: confirmed plate scan audit history.
+- `snapshots/usdot/`: annotated plate scan snapshots.
 
 To forward alerts to an external dispatcher service:
 
@@ -59,7 +63,10 @@ streamlit run dashboard.py
 
 ## Project Structure
 
-- `dashboard.py`: Streamlit command center.
+- `dashboard.py`: top-level Streamlit navigation.
+- `monitoring_page.py`: existing driver-monitoring command center.
+- `usdot_page.py`: USDOT-style license-plate scanning workspace.
+- `license_plate_detector.py`: OpenCV candidate detection and EasyOCR recognition.
 - `drowsiness_monitor/detector.py`: detection state machine and alert generation.
 - `drowsiness_monitor/geometry.py`: EAR, MAR, and head-position measurements.
 - `drowsiness_monitor/event_log.py`: CSV event logging.
